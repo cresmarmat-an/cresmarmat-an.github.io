@@ -234,10 +234,15 @@
     ctx.fillRect(0, 0, width, height);
   }
 
+  /*
+    The dotted layer scrolls at the grid's rate so its dots stay on the grid lines.
+    Offsets wrap to the layer's own spacing, not CELL, so the dots never hop to the
+    neighbouring grid line when the offset wraps.
+  */
   function drawDepth() {
     const depthCell = CELL * 2;
-    const offsetX = wrap(-scrollPosition * 0.012, depthCell);
-    const offsetY = wrap(-scrollPosition * 0.075, depthCell);
+    const offsetX = wrap(-scrollPosition * 0.025, depthCell);
+    const offsetY = wrap(-scrollPosition * 0.18, depthCell * 2);
     ctx.strokeStyle = rgba(gridRGB, dark ? 0.25 : 0.18);
     ctx.lineWidth = 0.85;
     ctx.setLineDash([1, 10]);

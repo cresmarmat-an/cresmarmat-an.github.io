@@ -83,11 +83,12 @@ h1,h2,h3{margin:0;font-family:var(--font-display);font-weight:400;letter-spacing
 .orbit-a::after{top:auto;bottom:-3px;background:var(--secondary);width:4px;height:4px}
 .orbit-b{inset:12%;border:1px dashed rgba(var(--secondary-rgb),.2);animation:orbit 84s linear infinite reverse}
 .orbit-c{inset:3%;border:1px solid transparent;border-top-color:rgba(var(--tertiary-rgb),.5);border-right-color:rgba(var(--accent-rgb),.12);animation:orbit 36s linear infinite}
-.photo-blend{position:absolute;inset:0 5%;display:flex;justify-content:center;align-items:center;perspective:1000px;overflow:visible;border-radius:0;
+/* Clipped to the outer ring (inset 3%) so the portrait never spills past the circles. */
+.photo-blend{position:absolute;inset:3%;display:flex;justify-content:center;align-items:center;perspective:1000px;overflow:visible;border-radius:0;clip-path:circle(50% at 50% 50%);
  mask-image:linear-gradient(#000 0%,#000 53%,transparent 77%),radial-gradient(ellipse 70% 72% at 50% 40%,#000 40%,rgba(0,0,0,.95) 60%,transparent 76%);
  -webkit-mask-image:linear-gradient(#000 0%,#000 53%,transparent 77%),radial-gradient(ellipse 70% 72% at 50% 40%,#000 40%,rgba(0,0,0,.95) 60%,transparent 76%);
  mask-composite:add;-webkit-mask-composite:source-over}
-.photo-blend picture{display:block;width:100%;max-width:100%;flex-shrink:0}
+.photo-blend picture{display:block;width:95.75%;max-width:100%;flex-shrink:0}
 .photo-blend img{display:block;width:100%;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transform-origin:50% 55%;filter:saturate(.95) contrast(1.02)}
 .portrait-scan{position:absolute;inset:4%;border-radius:50%;overflow:hidden;pointer-events:none;
  mask-image:linear-gradient(transparent 0%,transparent 45%,#000 72%,transparent 100%);-webkit-mask-image:linear-gradient(transparent 0%,transparent 45%,#000 72%,transparent 100%)}
