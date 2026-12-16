@@ -235,24 +235,28 @@
   }
 
   /*
-    The dotted layer scrolls at the grid's rate so its dots stay on the grid lines.
-    Offsets wrap to the layer's own spacing, not CELL, so the dots never hop to the
-    neighbouring grid line when the offset wraps.
+    The dotted layer runs along every second grid line. It scrolls at the grid's rate, and
+    its offsets wrap to the layer's own spacing so the dots never hop to the neighbouring
+    line. Each line is traced through the same bend as the grid, from the same start and at
+    the same sample step, so the dots stay on the grid lines while the pointer pulls them
+    and while ripples pass.
   */
-  function drawDepth() {
+  function drawDepth(offsetX, offsetY) {
     const depthCell = CELL * 2;
-    const offsetX = wrap(-scrollPosition * 0.025, depthCell);
-    const offsetY = wrap(-scrollPosition * 0.18, depthCell * 2);
+    const depthX = wrap(-scrollPosition * 0.025, depthCell);
+    const depthY = wrap(-scrollPosition * 0.18, depthCell * 2);
+    const step = gridStep();
     ctx.strokeStyle = rgba(gridRGB, dark ? 0.25 : 0.18);
     ctx.lineWidth = 0.85;
     ctx.setLineDash([1, 10]);
     ctx.lineDashOffset = -elapsed * 9;
     ctx.beginPath();
-    for (let x = offsetX; x < width; x += depthCell) {
-      ctx.moveTo(x, 0); ctx.lineTo(x, height);
+    // Scale 0 keeps these traces from lighting ripple segments a second time.
+    for (let x = depthX - depthCell; x < width + CELL; x += depthCell) {
+      traceLine(x, offsetY - CELL, true, height + CELL + 32, step, 0);
     }
-    for (let y = offsetY; y < height; y += depthCell * 2) {
-      ctx.moveTo(0, y); ctx.lineTo(width, y);
+    for (let y = depthY - depthCell * 2; y < height + CELL; y += depthCell * 2) {
+      traceLine(offsetX - CELL, y, false, width + CELL + 32, step, 0);
     }
     ctx.stroke();
     ctx.setLineDash([]);
@@ -385,8 +389,13 @@
     }
   }
 
+  // Ripple crests need finer samples than the pointer's gentle lens.
+  function gridStep() {
+    return ripples.length ? 12 : 32;
+  }
+
   function drawGrid(offsetX, offsetY) {
-    const step = ripples.length ? 12 : 32;
+    const step = gridStep();
     ctx.lineWidth = 0.65;
     ctx.strokeStyle = rgba(gridRGB, dark ? 0.18 : 0.15);
     ctx.beginPath();
@@ -532,7 +541,7 @@
     const moving = !reduced.matches;
     const offsetX = wrap(-scrollPosition * 0.025, CELL);
     const offsetY = wrap(-scrollPosition * 0.18, CELL);
-    if (moving) { drawLightSweeps(); drawDepth(); }
+    if (moving) { drawLightSweeps(); drawDepth(offsetX, offsetY); }
     drawStars(moving);
     drawGrid(offsetX, offsetY);
     if (moving) {
